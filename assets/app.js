@@ -1,6 +1,6 @@
 // 1) Supabase: Project Settings -> API (URL + anon/public kulcs). A service_role kulcsot SOHA ne ide.
-const SUPABASE_URL = 'IDE_JON_A_PROJEKT_URL';
-const SUPABASE_ANON_KEY = 'IDE_JON_AZ_ANON_KULCS';
+const SUPABASE_URL = 'https://xybmzuuwpmbwyeqpxqot.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_2fyqTEhPOznp5AxEqzodGA_dp6FR2yQ';
 // 2) Jogosultságok: kulcs = az adatbázisban tárolt név, érték = amit az elnök lát
 const JOGOK = { hirek_iras: 'Hírek írása és szerkesztése' };
 
