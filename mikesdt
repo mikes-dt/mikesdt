@@ -1,0 +1,146 @@
+<!doctype html><html lang="hu"><head><title>Jogosultságok – Diáktanács</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="assets/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="assets/app.js"></script></head><body>
+<header class="top"><b>Diáktanács</b><nav><a href="tag.html">Tagi felület</a><button class="alt" onclick="kilep()">Kilépés</button></nav></header>
+<main style="max-width:1000px"><h1>Jogosultságok</h1><p>Új fiók csak a jóváhagyás után lát tartalmat. A kijelölések azonnal mentődnek.</p><p class="msg" id="uz"></p><div class="wrap" id="tabla"></div></main>
+<script>
+let me;
+(async()=>{
+  const s=await aktualis(); if(!s||!s.profil.is_elnok){location.href='tag.html';return;}
+  me=s.user.id; rajz();
+})();
+async function rajz(){
+  const [{data:ps},{data:js}]=await Promise.all([sb.from('profiles').select('*').order('letrehozva'),sb.from('jogosultsagok').select('*')]);
+  const van=(u,j)=>js.some(x=>x.user_id===u&&x.jog===j);
+  let h='<table><tr><th>Név / e-mail</th><th>Jóváhagyva</th><th>Elnök</th>'+Object.values(JOGOK).map(n=>'<th>'+esc(n)+'</th>').join('')+'</tr>';
+  for(const p of ps){
+    const sajat=p.id===me;
+    h+='<tr><td>'+esc(p.nev||'–')+'<br><small>'+esc(p.email||'')+'</small></td>'
+     +'<td><input type="checkbox" '+(p.jovahagyott?'checked ':'')+(sajat?'disabled ':'')+'onchange="profil(\''+p.id+'\',\'jovahagyott\',this.checked)"></td>'
+     +'<td><input type="checkbox" '+(p.is_elnok?'checked ':'')+(sajat?'disabled ':'')+'onchange="profil(\''+p.id+'\',\'is_elnok\',this.checked)"></td>'
+     +Object.keys(JOGOK).map(j=>'<td><input type="checkbox" '+(van(p.id,j)?'checked ':'')+'onchange="jog(\''+p.id+'\',\''+j+'\',this.checked)"></td>').join('')+'</tr>';
+  }
+  $('#tabla').innerHTML=h+'</table>';
+}
+async function profil(id,mezo,v){const {error}=await sb.from('profiles').update({[mezo]:v}).eq('id',id);vissza(error);}
+async function jog(id,j,v){const {error}=v?await sb.from('jogosultsagok').insert({user_id:id,jog:j}):await sb.from('jogosultsagok').delete().eq('user_id',id).eq('jog',j);vissza(error);}
+function vissza(e){$('#uz').textContent=e?'Nem sikerült menteni: '+e.message:'';if(e)rajz();}
+</script></body></html>
+
+<!doctype html><html lang="hu"><head><title>Belépés – Diáktanács</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="assets/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="assets/app.js"></script></head><body>
+<header class="top"><b>Diáktanács</b><nav><a href="index.html">Főoldal</a></nav></header>
+<main style="max-width:460px">
+<div class="tabs"><button id="t1" type="button">Belépés</button><button id="t2" type="button" class="alt">Regisztráció</button></div>
+<div class="card"><div id="nevsor" hidden><label for="nev">Teljes neved</label><input id="nev" autocomplete="name"></div>
+<label for="email">E-mail</label><input id="email" type="email" autocomplete="email">
+<label for="jelszo">Jelszó (legalább 8 karakter)</label><input id="jelszo" type="password" autocomplete="current-password">
+<button id="kuld" type="button">Belépés</button><p class="msg" id="uzenet" role="status"></p></div>
+<p>Regisztráció után az elnök hagyja jóvá a fiókodat, addig nem látsz tagi tartalmat.</p>
+</main>
+<script>
+let reg=false;
+function mod(r){reg=r;$('#nevsor').hidden=!r;$('#kuld').textContent=r?'Fiók létrehozása':'Belépés';$('#t1').className=r?'alt':'';$('#t2').className=r?'':'alt';$('#uzenet').textContent='';}
+$('#t1').onclick=()=>mod(false);$('#t2').onclick=()=>mod(true);
+$('#kuld').onclick=async()=>{
+  const email=$('#email').value.trim(),password=$('#jelszo').value,u=$('#uzenet');u.className='msg';
+  if(reg&&password.length<8){u.textContent='A jelszó legalább 8 karakter legyen.';return;}
+  const r=reg?await sb.auth.signUp({email,password,options:{data:{nev:$('#nev').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
+  if(r.error){u.textContent='Nem sikerült: '+r.error.message;return;}
+  if(reg&&!r.data.session){u.className='msg ok';u.textContent='Fiók létrehozva. Ha kaptál megerősítő e-mailt, kattints a linkre, majd lépj be.';return;}
+  location.href='tag.html';
+};
+</script></body></html>
+
+<!doctype html><html lang="hu"><head><title>Diáktanács</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="assets/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="assets/app.js"></script></head><body>
+<header class="top"><b>Diáktanács</b><nav><a id="nav" href="belepes.html">Belépés</a></nav></header>
+<main>
+<section class="hero"><h1>A diákok hangja az iskolában.</h1><p>Itt találod a diáktanács híreit, döntéseit és az elérhetőségeinket. Ötleted van? Szólj nekünk!</p></section>
+<h2>Legfrissebb hírek</h2><div id="hirek"><p>Betöltés…</p></div>
+</main>
+<script>
+(async()=>{
+  const s=await aktualis(); if(s){$('#nav').textContent='Tagi felület';$('#nav').href='tag.html';}
+  const {data,error}=await sb.from('hirek').select('cim,szoveg,letrehozva').eq('kozzetett',true).order('letrehozva',{ascending:false}).limit(20);
+  $('#hirek').innerHTML = error ? '<p>A hírek most nem érhetők el.</p>' : !data.length ? '<p>Még nincs közzétett hír.</p>' :
+    data.map(h=>'<article class="card"><time>'+datum(h.letrehozva)+'</time><h3>'+esc(h.cim)+'</h3><p>'+esc(h.szoveg).replace(/\n/g,'<br>')+'</p></article>').join('');
+})();
+</script></body></html>
+
+-- Supabase -> SQL Editor: az egészet egyszerre futtasd le.
+create table profiles (
+  id uuid primary key references auth.users on delete cascade,
+  nev text, email text,
+  is_elnok boolean not null default false,
+  jovahagyott boolean not null default false,
+  letrehozva timestamptz default now()
+);
+create table jogosultsagok (
+  user_id uuid references profiles(id) on delete cascade,
+  jog text not null,
+  primary key (user_id, jog)
+);
+create table hirek (
+  id bigint generated always as identity primary key,
+  cim text not null, szoveg text, kozzetett boolean default false,
+  szerzo uuid references profiles(id) default auth.uid(),
+  letrehozva timestamptz default now()
+);
+
+create function is_elnok() returns boolean language sql security definer set search_path = public stable as $$
+  select coalesce((select is_elnok from profiles where id = auth.uid()), false);
+$$;
+create function van_jogom(j text) returns boolean language sql security definer set search_path = public stable as $$
+  select is_elnok() or exists (
+    select 1 from jogosultsagok where user_id = auth.uid() and jog = j
+      and (select jovahagyott from profiles where id = auth.uid()));
+$$;
+create function uj_felhasznalo() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into profiles (id, nev, email) values (new.id, new.raw_user_meta_data->>'nev', new.email);
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users for each row execute function uj_felhasznalo();
+
+alter table profiles enable row level security;
+alter table jogosultsagok enable row level security;
+alter table hirek enable row level security;
+
+create policy "profil olvasas" on profiles for select using (id = auth.uid() or is_elnok());
+create policy "profil kezeles" on profiles for update using (is_elnok());
+create policy "jog olvasas" on jogosultsagok for select using (user_id = auth.uid() or is_elnok());
+create policy "jog kezeles" on jogosultsagok for all using (is_elnok()) with check (is_elnok());
+create policy "hir olvasas" on hirek for select using (kozzetett or van_jogom('hirek_iras'));
+create policy "hir iras" on hirek for insert with check (van_jogom('hirek_iras'));
+create policy "hir szerkesztes" on hirek for update using (van_jogom('hirek_iras'));
+create policy "hir torles" on hirek for delete using (van_jogom('hirek_iras'));
+
+-- Az ELSŐ elnököt egyszer kézzel kell kijelölni (előbb regisztrálj az oldalon):
+-- update profiles set is_elnok = true, jovahagyott = true where email = 'az.elnok@email.hu';
+
+<!doctype html><html lang="hu"><head><title>Tagi felület – Diáktanács</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="assets/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="assets/app.js"></script></head><body>
+<header class="top"><b>Diáktanács</b><nav><a href="index.html">Főoldal</a><a id="adminlink" href="admin.html" hidden>Jogosultságok</a><button class="alt" onclick="kilep()">Kilépés</button></nav></header>
+<main id="tartalom"><p>Betöltés…</p></main>
+<script>
+(async()=>{
+  const s=await aktualis(); if(!s){location.href='belepes.html';return;}
+  const p=s.profil,t=$('#tartalom');
+  if(!p.jovahagyott&&!p.is_elnok){t.innerHTML='<h1>Fiókod jóváhagyásra vár</h1><p>Az elnök még nem engedélyezte a belépésedet. Kérd meg, hogy hagyja jóvá.</p>';return;}
+  if(p.is_elnok)$('#adminlink').hidden=false;
+  const jogai=p.is_elnok?'minden jogosultságod megvan (elnök)':(s.jogok.map(j=>JOGOK[j]||j).join(', ')||'még nincs külön jogosultságod');
+  let h='<h1>Szia, '+esc(p.nev||p.email)+'!</h1><p>Jogosultságaid: '+esc(jogai)+'.</p>';
+  if(p.is_elnok||s.jogok.includes('hirek_iras')){
+    h+='<h2>Hírek kezelése</h2><div class="card"><label for="cim">Cím</label><input id="cim"><label for="szoveg">Szöveg</label><textarea id="szoveg" rows="5"></textarea><label><input type="checkbox" id="kozz">Azonnal közzététel</label><p><button id="ment">Hír mentése</button></p><p class="msg" id="uz"></p></div><div id="lista"></div>';
+  }
+  t.innerHTML=h; if($('#ment')){$('#ment').onclick=mentes;lista();}
+})();
+async function mentes(){
+  const cim=$('#cim').value.trim(); if(!cim){$('#uz').textContent='Adj meg egy címet.';return;}
+  const {error}=await sb.from('hirek').insert({cim,szoveg:$('#szoveg').value,kozzetett:$('#kozz').checked});
+  $('#uz').textContent=error?'Nem sikerült: '+error.message:'';
+  if(!error){$('#cim').value='';$('#szoveg').value='';lista();}
+}
+async function lista(){
+  const {data}=await sb.from('hirek').select('id,cim,kozzetett,letrehozva').order('letrehozva',{ascending:false});
+  $('#lista').innerHTML=(data||[]).map(h=>'<div class="card"><b>'+esc(h.cim)+'</b> <time>'+datum(h.letrehozva)+(h.kozzetett?'':' – piszkozat')+'</time><p><button class="alt" onclick="valt('+h.id+','+!h.kozzetett+')">'+(h.kozzetett?'Visszavonás':'Közzététel')+'</button> <button class="del" onclick="torol('+h.id+')">Törlés</button></p></div>').join('');
+}
+async function valt(id,k){await sb.from('hirek').update({kozzetett:k}).eq('id',id);lista();}
+async function torol(id){if(confirm('Biztosan törlöd?')){await sb.from('hirek').delete().eq('id',id);lista();}}
+</script></body></html>
