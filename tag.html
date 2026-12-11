@@ -1,0 +1,29 @@
+<!doctype html><html lang="hu"><head><title>Tagi felület – Diáktanács</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="assets/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="assets/app.js"></script></head><body>
+<header class="top"><b>Diáktanács</b><nav><a href="index.html">Főoldal</a><a id="adminlink" href="admin.html" hidden>Jogosultságok</a><button class="alt" onclick="kilep()">Kilépés</button></nav></header>
+<main id="tartalom"><p>Betöltés…</p></main>
+<script>
+(async()=>{
+  const s=await aktualis(); if(!s){location.href='belepes.html';return;}
+  const p=s.profil,t=$('#tartalom');
+  if(!p.jovahagyott&&!p.is_elnok){t.innerHTML='<h1>Fiókod jóváhagyásra vár</h1><p>Az elnök még nem engedélyezte a belépésedet. Kérd meg, hogy hagyja jóvá.</p>';return;}
+  if(p.is_elnok)$('#adminlink').hidden=false;
+  const jogai=p.is_elnok?'minden jogosultságod megvan (elnök)':(s.jogok.map(j=>JOGOK[j]||j).join(', ')||'még nincs külön jogosultságod');
+  let h='<h1>Szia, '+esc(p.nev||p.email)+'!</h1><p>Jogosultságaid: '+esc(jogai)+'.</p>';
+  if(p.is_elnok||s.jogok.includes('hirek_iras')){
+    h+='<h2>Hírek kezelése</h2><div class="card"><label for="cim">Cím</label><input id="cim"><label for="szoveg">Szöveg</label><textarea id="szoveg" rows="5"></textarea><label><input type="checkbox" id="kozz">Azonnal közzététel</label><p><button id="ment">Hír mentése</button></p><p class="msg" id="uz"></p></div><div id="lista"></div>';
+  }
+  t.innerHTML=h; if($('#ment')){$('#ment').onclick=mentes;lista();}
+})();
+async function mentes(){
+  const cim=$('#cim').value.trim(); if(!cim){$('#uz').textContent='Adj meg egy címet.';return;}
+  const {error}=await sb.from('hirek').insert({cim,szoveg:$('#szoveg').value,kozzetett:$('#kozz').checked});
+  $('#uz').textContent=error?'Nem sikerült: '+error.message:'';
+  if(!error){$('#cim').value='';$('#szoveg').value='';lista();}
+}
+async function lista(){
+  const {data}=await sb.from('hirek').select('id,cim,kozzetett,letrehozva').order('letrehozva',{ascending:false});
+  $('#lista').innerHTML=(data||[]).map(h=>'<div class="card"><b>'+esc(h.cim)+'</b> <time>'+datum(h.letrehozva)+(h.kozzetett?'':' – piszkozat')+'</time><p><button class="alt" onclick="valt('+h.id+','+!h.kozzetett+')">'+(h.kozzetett?'Visszavonás':'Közzététel')+'</button> <button class="del" onclick="torol('+h.id+')">Törlés</button></p></div>').join('');
+}
+async function valt(id,k){await sb.from('hirek').update({kozzetett:k}).eq('id',id);lista();}
+async function torol(id){if(confirm('Biztosan törlöd?')){await sb.from('hirek').delete().eq('id',id);lista();}}
+</script></body></html>

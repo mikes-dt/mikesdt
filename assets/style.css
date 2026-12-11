@@ -1,0 +1,26 @@
+:root{--ink:#14201f;--muted:#5b6b69;--bg:#f2f5f3;--panel:#fff;--deep:#0f3d3e;--sun:#f2b705;--line:#d5dedb;--err:#a4262c}
+@media (prefers-color-scheme:dark){:root{--ink:#e8efed;--muted:#9db0ac;--bg:#0e1a1a;--panel:#152524;--deep:#7fd1c7;--line:#2a3d3b;--err:#ff8a8f}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 "Source Sans 3",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);letter-spacing:-.02em}
+a{color:var(--deep)}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;border-bottom:2px solid var(--sun)}
+header.top b{font:700 1.15rem "Bricolage Grotesque",sans-serif}
+header.top nav{display:flex;gap:18px;align-items:center}
+main{max-width:860px;margin:0 auto;padding:40px 5vw 80px}
+.hero{padding:48px 0 32px}
+.hero p{max-width:55ch;color:var(--muted);font-size:1.15rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 22px;margin:14px 0}
+.card time{color:var(--muted);font-size:.9rem}
+button,.btn{font:inherit;font-weight:600;background:var(--deep);color:var(--bg);border:0;border-radius:4px;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt{background:transparent;color:var(--deep);border:1px solid var(--deep)}
+button.del{background:transparent;color:var(--err);border:1px solid var(--err)}
+input,textarea{font:inherit;width:100%;padding:9px 11px;margin:4px 0 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+input[type=checkbox]{width:auto;margin:0 6px 0 0}
+label{font-weight:600}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.msg{min-height:1.4em;color:var(--err)}.msg.ok{color:var(--deep)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wrap{overflow-x:auto}
+.tabs{display:flex;gap:8px;margin-bottom:18px}

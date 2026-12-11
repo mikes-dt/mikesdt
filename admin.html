@@ -1,0 +1,26 @@
+<!doctype html><html lang="hu"><head><title>Jogosultságok – Diáktanács</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="assets/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="assets/app.js"></script></head><body>
+<header class="top"><b>Diáktanács</b><nav><a href="tag.html">Tagi felület</a><button class="alt" onclick="kilep()">Kilépés</button></nav></header>
+<main style="max-width:1000px"><h1>Jogosultságok</h1><p>Új fiók csak a jóváhagyás után lát tartalmat. A kijelölések azonnal mentődnek.</p><p class="msg" id="uz"></p><div class="wrap" id="tabla"></div></main>
+<script>
+let me;
+(async()=>{
+  const s=await aktualis(); if(!s||!s.profil.is_elnok){location.href='tag.html';return;}
+  me=s.user.id; rajz();
+})();
+async function rajz(){
+  const [{data:ps},{data:js}]=await Promise.all([sb.from('profiles').select('*').order('letrehozva'),sb.from('jogosultsagok').select('*')]);
+  const van=(u,j)=>js.some(x=>x.user_id===u&&x.jog===j);
+  let h='<table><tr><th>Név / e-mail</th><th>Jóváhagyva</th><th>Elnök</th>'+Object.values(JOGOK).map(n=>'<th>'+esc(n)+'</th>').join('')+'</tr>';
+  for(const p of ps){
+    const sajat=p.id===me;
+    h+='<tr><td>'+esc(p.nev||'–')+'<br><small>'+esc(p.email||'')+'</small></td>'
+     +'<td><input type="checkbox" '+(p.jovahagyott?'checked ':'')+(sajat?'disabled ':'')+'onchange="profil(\''+p.id+'\',\'jovahagyott\',this.checked)"></td>'
+     +'<td><input type="checkbox" '+(p.is_elnok?'checked ':'')+(sajat?'disabled ':'')+'onchange="profil(\''+p.id+'\',\'is_elnok\',this.checked)"></td>'
+     +Object.keys(JOGOK).map(j=>'<td><input type="checkbox" '+(van(p.id,j)?'checked ':'')+'onchange="jog(\''+p.id+'\',\''+j+'\',this.checked)"></td>').join('')+'</tr>';
+  }
+  $('#tabla').innerHTML=h+'</table>';
+}
+async function profil(id,mezo,v){const {error}=await sb.from('profiles').update({[mezo]:v}).eq('id',id);vissza(error);}
+async function jog(id,j,v){const {error}=v?await sb.from('jogosultsagok').insert({user_id:id,jog:j}):await sb.from('jogosultsagok').delete().eq('user_id',id).eq('jog',j);vissza(error);}
+function vissza(e){$('#uz').textContent=e?'Nem sikerült menteni: '+e.message:'';if(e)rajz();}
+</script></body></html>

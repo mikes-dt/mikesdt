@@ -1,0 +1,14 @@
+<!doctype html><html lang="hu"><head><title>Diáktanács</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="assets/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="assets/app.js"></script></head><body>
+<header class="top"><b>Diáktanács</b><nav><a id="nav" href="belepes.html">Belépés</a></nav></header>
+<main>
+<section class="hero"><h1>A diákok hangja az iskolában.</h1><p>Itt találod a diáktanács híreit, döntéseit és az elérhetőségeinket. Ötleted van? Szólj nekünk!</p></section>
+<h2>Legfrissebb hírek</h2><div id="hirek"><p>Betöltés…</p></div>
+</main>
+<script>
+(async()=>{
+  const s=await aktualis(); if(s){$('#nav').textContent='Tagi felület';$('#nav').href='tag.html';}
+  const {data,error}=await sb.from('hirek').select('cim,szoveg,letrehozva').eq('kozzetett',true).order('letrehozva',{ascending:false}).limit(20);
+  $('#hirek').innerHTML = error ? '<p>A hírek most nem érhetők el.</p>' : !data.length ? '<p>Még nincs közzétett hír.</p>' :
+    data.map(h=>'<article class="card"><time>'+datum(h.letrehozva)+'</time><h3>'+esc(h.cim)+'</h3><p>'+esc(h.szoveg).replace(/\n/g,'<br>')+'</p></article>').join('');
+})();
+</script></body></html>

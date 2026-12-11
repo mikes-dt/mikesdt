@@ -1,0 +1,23 @@
+<!doctype html><html lang="hu"><head><title>Belépés – Diáktanács</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="assets/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="assets/app.js"></script></head><body>
+<header class="top"><b>Diáktanács</b><nav><a href="index.html">Főoldal</a></nav></header>
+<main style="max-width:460px">
+<div class="tabs"><button id="t1" type="button">Belépés</button><button id="t2" type="button" class="alt">Regisztráció</button></div>
+<div class="card"><div id="nevsor" hidden><label for="nev">Teljes neved</label><input id="nev" autocomplete="name"></div>
+<label for="email">E-mail</label><input id="email" type="email" autocomplete="email">
+<label for="jelszo">Jelszó (legalább 8 karakter)</label><input id="jelszo" type="password" autocomplete="current-password">
+<button id="kuld" type="button">Belépés</button><p class="msg" id="uzenet" role="status"></p></div>
+<p>Regisztráció után az elnök hagyja jóvá a fiókodat, addig nem látsz tagi tartalmat.</p>
+</main>
+<script>
+let reg=false;
+function mod(r){reg=r;$('#nevsor').hidden=!r;$('#kuld').textContent=r?'Fiók létrehozása':'Belépés';$('#t1').className=r?'alt':'';$('#t2').className=r?'':'alt';$('#uzenet').textContent='';}
+$('#t1').onclick=()=>mod(false);$('#t2').onclick=()=>mod(true);
+$('#kuld').onclick=async()=>{
+  const email=$('#email').value.trim(),password=$('#jelszo').value,u=$('#uzenet');u.className='msg';
+  if(reg&&password.length<8){u.textContent='A jelszó legalább 8 karakter legyen.';return;}
+  const r=reg?await sb.auth.signUp({email,password,options:{data:{nev:$('#nev').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
+  if(r.error){u.textContent='Nem sikerült: '+r.error.message;return;}
+  if(reg&&!r.data.session){u.className='msg ok';u.textContent='Fiók létrehozva. Ha kaptál megerősítő e-mailt, kattints a linkre, majd lépj be.';return;}
+  location.href='tag.html';
+};
+</script></body></html>
